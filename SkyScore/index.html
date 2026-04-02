@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <title>SkyScore 3.0 – Orchestral Sky</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      background: #0b0f1a;
+      color: #e5e7eb;
+      font-family: system-ui, sans-serif;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+    .subtitle {
+      margin-bottom: 20px;
+      color: #9ca3af;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .icon {
+      font-size: 1.2rem;
+    }
+    .btn-toggle {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #e5e7eb;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+    .btn-toggle.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+    .celestial-card {
+      background: #1a2234;
+      border: 1px solid #2a3244;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .celestial-slider {
+      width: 100%;
+    }
+    .canvas-wrapper {
+      width: 100%;
+      height: 300px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #skyCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .body-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #1f2937;
+    }
+    .body-row.ghost {
+      opacity: 0.3;
+    }
+    #recButton {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>SkyScore 3.0</h1>
+    <div class="subtitle">Ο ουρανός γράφει τη μουσική – εσύ διαλέγεις την ορχήστρα.</div>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🛰</span><span>Status</span></div>
+      </div>
+      <div>Ώρα: <span id="timeStatus">--:--:--</span></div>
+      <div>Τοποθεσία: <span id="coordStatus">Lat —, Lon —</span></div>
+      <div>Audio: <span id="audioStatus">waiting…</span></div>
+      <div>Φάση ημέρας: <span id="phaseStatus">--</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🌌</span><span>Sky mode</span></div>
+      </div>
+
+      <div id="skyModeGroup">
+        <button class="btn-toggle active" data-mode="zenith">Zenith</button>
+        <button class="btn-toggle" data-mode="horizon">Horizon</button>
+      </div>
+
+      <div id="zenithSliderBlock" style="margin-top:12px;">
+        Ευαισθησία Zenith: <span id="zenithValueLabel">30°</span>
+        <input id="zenithSlider" type="range" min="5" max="90" value="30" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🎼</span><span>Orchestral mode</span></div>
+      </div>
+
+      <select id="orchestraSelect">
+        <option value="ambient">Ambient</option>
+        <option value="hybrid">Hybrid</option>
+        <option value="rhythmic">Rhythmic</option>
+        <option value="symphonic">Symphonic</option>
+        <option value="electronic">Electronic</option>
+        <option value="constellation">Constellation</option>
+      </select>
+
+      <div id="orchestraDescription" style="margin-top:8px; color:#9ca3af;">
+        Απαλές, αργές υφές που αλλάζουν διακριτικά με τον ουρανό.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">✨</span><span>Celestial participation</span></div>
+      </div>
+
+      <div id="celestialGrid">
+        <div class="celestial-card" data-type="sun">
+          <div class="slider-label-row"><span>Sun</span><span id="sunSliderLabel">100%</span></div>
+          <input type="range" min="0" max="100" value="100" class="celestial-slider" data-slider="sun" />
+        </div>
+
+        <div class="celestial-card" data-type="moon">
+          <div class="slider-label-row"><span>Moon</span><span id="moonSliderLabel">100%</span></div>
+          <input type="range" min="0" max="100" value="100" class="celestial-slider" data-slider="moon" />
+        </div>
+
+        <div class="celestial-card" data-type="planets">
+          <div class="slider-label-row"><span>Planets</span><span id="planetsSliderLabel">100%</span></div>
+          <input type="range" min="0" max="100" value="100" class="celestial-slider" data-slider="planets" />
+        </div>
+
+        <div class="celestial-card" data-type="stars">
+          <div class="slider-label-row"><span>Stars</span><span id="starsSliderLabel">100%</span></div>
+          <input type="range" min="0" max="100" value="100" class="celestial-slider" data-slider="stars" />
+        </div>
+
+        <div class="celestial-card" data-type="deep">
+          <div class="slider-label-row"><span>Deep sky</span><span id="deepSliderLabel">100%</span></div>
+          <input type="range" min="0" max="100" value="100" class="celestial-slider" data-slider="deep" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🎤</span><span>Solo mode</span></div>
+      </div>
+
+      <select id="soloSelect">
+        <option value="off">Off — όλα παίζουν</option>
+        <option value="sun">Sun</option>
+        <option value="moon">Moon</option>
+        <option value="planets">Planets</option>
+        <option value="stars">Stars</option>
+        <option value="deep">Deep sky</option>
+      </select>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📡</span><span>Special events</span></div>
+      </div>
+
+      <label>
+        <input type="checkbox" id="eventOverrideToggle" />
+        Event Override (active event takes the lead)
+      </label>
+
+      <div id="eventsStatus" style="margin-top:8px;">Loading events…</div>
+      <div id="eventsList" style="margin-top:12px;"></div>
+      <div id="forecastList" style="margin-top:12px; color:#9ca3af;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🌀</span><span>Sky view & active bodies</span></div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="skyCanvas"></canvas>
+      </div>
+
+      <button id="recButton">● Start Recording</button>
+
+      <div id="bodiesList" style="margin-top:12px;"></div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
